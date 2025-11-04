@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>AI Tag Generator</title>
+    <script src="https://unpkg.com/vue@3"></script>
+  </head>
+  <body>
+    <div id="app">
+      <h2>Upload Document for Tagging</h2>
+      <form @submit.prevent="uploadFile">
+        <input type="file" @change="onFileChange" required />
+        <button type="submit">Generate Tags</button>
+      </form>
+
+      <div v-if="tags.length">
+        <h3>Suggested Tags:</h3>
+        <ul>
+          <li v-for="tag in tags" :key="tag">{{ tag }}</li>
+        </ul>
+      </div>
+    </div>
+
+    <script>
+      const { createApp } = Vue;
+      createApp({
+        data() {
+          return { file: null, tags: [] };
+        },
+        methods: {
+          onFileChange(e) {
+            this.file = e.target.files[0];
+          },
+          async uploadFile() {
+            const formData = new FormData();
+            formData.append("file", this.file);
+            const res = await fetch("/api/upload", { method: "POST", body: formData });
+            const data = await res.json();
+            this.tags = data.tags || [];
+          },
+        },
+      }).mount("#app");
+    </script>
+  </body>
+</html>
